@@ -1,0 +1,78 @@
+name: iOS 18 device IPA package
+
+on:
+  push:
+    branches: [ios18-build-only]
+    paths: ["apps/ios/**", "assets/mascot/quiff-sprites.*", ".github/workflows/ios18-build-only.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios18-build-only-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  XCODEGEN_VERSION: "2.43.0"
+
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        run: |
+          set -euo pipefail
+          XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          test -n "$XCODE" || { echo '::error::Xcode 26 is missing'; exit 1; }
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+
+      - name: Cache XcodeGen
+        uses: actions/cache@v4
+        with:
+          path: ~/xcodegen
+          key: xcodegen-${{ env.XCODEGEN_VERSION }}
+
+      - name: Install XcodeGen
+        run: |
+          set -euo pipefail
+          if [ ! -x "$HOME/xcodegen/bin/xcodegen" ]; then
+            if curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" \
+                "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"; then
+              unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen"
+              mkdir -p "$HOME/xcodegen"
+              cp -R "$RUNNER_TEMP/xcodegen/xcodegen/." "$HOME/xcodegen/"
+            else
+              brew install xcodegen
+              mkdir -p "$HOME/xcodegen/bin"
+              ln -sf "$(command -v xcodegen)" "$HOME/xcodegen/bin/xcodegen"
+            fi
+          fi
+          echo "$HOME/xcodegen/bin" >> "$GITHUB_PATH"
+
+      - name: Generate project and resolve packages
+        working-directory: apps/ios
+        run: |
+          xcodegen generate
+          xcodebuild -resolvePackageDependencies -project Gary.xcodeproj -scheme Gary
+
+      - name: Build and verify both device IPAs
+        run: bash apps/ios/ci/build-sidestore-ipa.sh "$RUNNER_TEMP/dd" "$RUNNER_TEMP/ios18"
+
+      - name: Upload device packages and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gary-ios18-package-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/ios18/Gary-iOS18-SideStore.ipa
+            ${{ runner.temp }}/ios18/Gary-iOS18.ipa
+            ${{ runner.temp }}/ios18/SHA256SUMS
+            ${{ runner.temp }}/ios18/device-build.log
+            ${{ runner.temp }}/ios18/full-verification.log
+            ${{ runner.temp }}/ios18/sidestore-verification.log
+          if-no-files-found: ignore
+          retention-days: 30

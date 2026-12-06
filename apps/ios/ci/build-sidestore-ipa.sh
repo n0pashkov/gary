@@ -97,7 +97,7 @@ PY
     verify_binary "$path/$executable" bundle
     ent="$WORK/signed-${path##*/}.plist"
     expected="$WORK/${executable}.plist"
-    /usr/bin/codesign -d --entitlements - "$path" > "$ent"
+    /usr/bin/codesign -d --entitlements - --xml "$path" > "$ent"
     python3 - "$ent" "$expected" <<'PY'
 import plistlib
 import sys

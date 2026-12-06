@@ -131,11 +131,22 @@ struct GaryBackground: View {
 }
 
 extension View {
-    /// Warm glass: iOS 26 Liquid Glass tinted with Gary's orange, with a hairline edge.
+    /// Warm glass with Gary's tint and a hairline edge.
     func garyGlass(_ radius: CGFloat = 16, tint: Color = Palette.orange, strength: Double = 0.08) -> some View {
-        self
-            .glassEffect(.regular.tint(tint.opacity(strength)), in: .rect(cornerRadius: radius))
-            .overlay(RoundedRectangle(cornerRadius: radius).strokeBorder(Palette.line, lineWidth: 1))
+        Group {
+            if #available(iOS 26, *) {
+                self.glassEffect(.regular.tint(tint.opacity(strength)), in: .rect(cornerRadius: radius))
+            } else {
+                self.background {
+                    let shape = RoundedRectangle(cornerRadius: radius)
+                    ZStack {
+                        shape.fill(.regularMaterial)
+                        shape.fill(tint.opacity(strength))
+                    }
+                }
+            }
+        }
+        .overlay(RoundedRectangle(cornerRadius: radius).strokeBorder(Palette.line, lineWidth: 1))
     }
 
     /// A flat card for long lists, where glass on every row would be too much.

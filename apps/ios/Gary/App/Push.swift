@@ -57,6 +57,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 
     func attach(_ model: AppModel) {
         Router.model = model
+        guard Bundle.main.object(forInfoDictionaryKey: "GarySideStoreGroup") == nil else { return }
         push.model = model
         model.push = push
         Task { await push.refreshPermission() }
@@ -180,8 +181,7 @@ final class NotificationHandler: NSObject, UNUserNotificationCenterDelegate, Sen
     }
 
     private func answer(session: String, approval: String, approved: Bool) async {
-        let group = Bundle.main.object(forInfoDictionaryKey: "GaryKeychainGroup") as? String
-        guard let connection = ConnectionStore(accessGroup: group).load(),
+        guard let connection = ConnectionStore(bundle: .main).load(),
             let client = try? GaryClient(connection: connection)
         else { return }
         do {

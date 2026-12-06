@@ -84,7 +84,7 @@ final class AppModel {
     @ObservationIgnored var push: PushCenter? = nil
 
     init() {
-        store = ConnectionStore(accessGroup: Bundle.main.object(forInfoDictionaryKey: "GaryKeychainGroup") as? String)
+        store = ConnectionStore(bundle: .main)
         motion = MotionSetting(rawValue: UserDefaults.standard.string(forKey: "gary.motion") ?? "") ?? .full
         speechLanguage = UserDefaults.standard.string(forKey: AppModel.speechKey) ?? ""
         if let forced = launch.speech { speechLanguage = forced }

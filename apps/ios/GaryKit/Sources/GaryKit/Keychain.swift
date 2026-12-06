@@ -85,22 +85,51 @@ import Foundation
     /// Where the app keeps its connection to Gary: the URL and the token, in the Keychain.
     public struct ConnectionStore: Sendable {
         public let item: KeychainItem
+        private let sharedConnection: URL?
 
-        public init(accessGroup: String? = nil, account: String = "connection") {
+        public init(accessGroup: String? = nil, account: String = "connection", sharedContainer: URL? = nil) {
             item = KeychainItem(service: "com.example.gary", account: account, accessGroup: accessGroup)
+            sharedConnection = sharedContainer?.appendingPathComponent("gary-connection.json")
+        }
+
+        public init(bundle: Bundle) {
+            let sideStoreGroup = bundle.object(forInfoDictionaryKey: "GarySideStoreGroup") as? String
+            let provisionedGroups = bundle.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] ?? []
+            let sharedGroup = sideStoreGroup.flatMap { source in
+                provisionedGroups.first { $0 == source || $0.hasPrefix(source + ".") }
+            }
+            let container = sharedGroup.flatMap {
+                FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0)
+            }
+            let keychainGroup = sideStoreGroup == nil
+                ? bundle.object(forInfoDictionaryKey: "GaryKeychainGroup") as? String
+                : nil
+            self.init(accessGroup: keychainGroup, sharedContainer: container)
         }
 
         public func load() -> Connection? {
-            guard let data = try? item.load() else { return nil }
+            if let data = try? item.load(), let connection = try? JSONDecoder().decode(Connection.self, from: data) {
+                return connection
+            }
+            guard let sharedConnection, let data = try? Data(contentsOf: sharedConnection) else { return nil }
             return try? JSONDecoder().decode(Connection.self, from: data)
         }
 
         public func save(_ connection: Connection) throws {
-            try item.save(try JSONEncoder().encode(connection))
+            let data = try JSONEncoder().encode(connection)
+            try item.save(data)
+            if let sharedConnection {
+                try FileManager.default.createDirectory(
+                    at: sharedConnection.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try data.write(to: sharedConnection, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            }
         }
 
         public func clear() throws {
             try item.delete()
+            if let sharedConnection, FileManager.default.fileExists(atPath: sharedConnection.path) {
+                try FileManager.default.removeItem(at: sharedConnection)
+            }
         }
     }
 #endif

@@ -47,8 +47,7 @@ final class ShareModel {
     init(items: [NSExtensionItem], close: @escaping () -> Void) {
         self.items = items
         self.close = close
-        let group = Bundle.main.object(forInfoDictionaryKey: "GaryKeychainGroup") as? String
-        connection = ConnectionStore(accessGroup: group).load()
+        connection = ConnectionStore(bundle: .main).load()
     }
 
     func load() async {

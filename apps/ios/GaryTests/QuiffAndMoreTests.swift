@@ -234,4 +234,21 @@ struct MiscTests {
         try store.save(Connection(url: "https://gary.test", token: "t"))
         #expect(store.load()?.token == "t")
     }
+
+    @Test func sharesTheSideloadConnectionWithTheShareExtension() throws {
+        let container = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let app = ConnectionStore(account: "app-\(UUID().uuidString)", sharedContainer: container)
+        let extensionStore = ConnectionStore(account: "extension-\(UUID().uuidString)", sharedContainer: container)
+        defer {
+            try? app.clear()
+            try? extensionStore.clear()
+            try? FileManager.default.removeItem(at: container)
+        }
+
+        let connection = Connection(url: "http://100.64.0.2:7317", token: "test-token")
+        try app.save(connection)
+        #expect(extensionStore.load() == connection)
+        try extensionStore.clear()
+        #expect(app.load() == nil)
+    }
 }

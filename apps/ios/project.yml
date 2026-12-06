@@ -4,7 +4,7 @@ name: Gary
 options:
   bundleIdPrefix: com.example
   deploymentTarget:
-    iOS: "26.0"
+    iOS: "18.0"
   developmentLanguage: en
   createIntermediateGroups: true
 settings:
@@ -70,8 +70,11 @@ targets:
         NSSpeechRecognitionUsageDescription: Gary turns what you say into text on this iPhone before you send it.
         NSPhotoLibraryAddUsageDescription: Gary saves images from a chat to your photos when you ask it to.
         NSLocalNetworkUsageDescription: Gary connects to gary serve on your own network when you give it a local address.
-        NSAppTransportSecurity:
+        NSAppTransportSecurity: &garyTransportSecurity
           NSAllowsLocalNetworking: true
+          NSExceptionDomains:
+            "100.64.0.0/10":
+              NSExceptionAllowsInsecureHTTPLoads: true
         CFBundleURLTypes:
           - CFBundleURLName: com.example.gary
             CFBundleURLSchemes: [gary]
@@ -104,6 +107,8 @@ targets:
         CFBundleDisplayName: Gary
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSLocalNetworkUsageDescription: Gary connects to gary serve on your own network when you give it a local address.
+        NSAppTransportSecurity: *garyTransportSecurity
         GaryKeychainGroup: $(AppIdentifierPrefix)com.example.gary.shared
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services

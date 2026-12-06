@@ -1,0 +1,83 @@
+import XCTest
+
+/// Run against the two fake-server addresses started by ios18.yml.
+final class CompatibilitySmokeTests: XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        try XCTSkipUnless(fakeIsUp("http://127.0.0.1:7517/v1/health"), "the fake gary serve is not running")
+    }
+
+    @MainActor
+    func testManualPairingConnectsOverTheNetBirdOverlayAddress() throws {
+        try XCTSkipUnless(fakeIsUp("http://100.64.0.2:7518/v1/health"), "the overlay fake gary serve is not running")
+        let app = XCUIApplication()
+        app.launch()
+
+        let address = app.textFields["connect.address"]
+        XCTAssertTrue(address.waitForExistence(timeout: 10))
+        address.tap()
+        address.typeText("http://100.64.0.2:7518")
+        let token = app.secureTextFields["connect.token"]
+        token.tap()
+        token.typeText("ci-fake-token")
+        app.buttons["connect.go"].tap()
+        XCTAssertTrue(composer(in: app).waitForExistence(timeout: 20), "the bearer-authenticated HTTP pairing did not open a chat")
+    }
+
+    @MainActor
+    func testTheModelAndReasoningPickersLoad() throws {
+        let app = launch("-garySession", "s-tools")
+        let choices = app.buttons["choice-chip"]
+        XCTAssertTrue(choices.waitForExistence(timeout: 10))
+        choices.tap()
+
+        let model = app.buttons["model-claude/claude-sonnet-5-5"]
+        XCTAssertTrue(model.waitForExistence(timeout: 15))
+        model.tap()
+
+        let effort = app.buttons["effort-high"]
+        XCTAssertTrue(effort.waitForExistence(timeout: 5))
+        effort.tap()
+        app.buttons["Done"].tap()
+        XCTAssertTrue(composer(in: app).exists)
+    }
+
+    @MainActor
+    func testApprovalCompletesAStreamingTurn() throws {
+        let app = launch("-garySession", "s-live")
+        let approve = app.buttons["approve"]
+        XCTAssertTrue(approve.waitForExistence(timeout: 30), "the approval did not arrive in the live SSE stream")
+        approve.tap()
+
+        let answer = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "23.4 GB freed"))
+            .firstMatch
+        XCTAssertTrue(answer.waitForExistence(timeout: 15), "the approval did not resume and finish the turn")
+    }
+
+    @MainActor
+    func testMemoryPageLoadsFromTheFakeServer() throws {
+        let app = launch("-garyPage", "memory-list")
+        XCTAssertTrue(app.textFields["memory-search"].waitForExistence(timeout: 15))
+        let memory = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Jellyfin"))
+            .firstMatch
+        XCTAssertTrue(memory.waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    private func launch(_ arguments: String...) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-garyURL", "http://127.0.0.1:7517", "-garyToken", "ci-fake-token"] + arguments
+        app.launch()
+        return app
+    }
+
+    @MainActor
+    private func composer(in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: "composer").firstMatch
+    }
+
+    private func fakeIsUp(_ address: String) -> Bool {
+        guard let url = URL(string: address), let data = try? Data(contentsOf: url) else { return false }
+        return String(decoding: data, as: UTF8.self).contains("\"ok\"")
+    }
+}

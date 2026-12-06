@@ -1,0 +1,180 @@
+name: iOS 18 compatibility
+
+on:
+  push:
+    branches: [ios18-compat]
+    paths: ["apps/ios/**", "assets/mascot/quiff-sprites.*", ".github/workflows/ios18.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios18-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  XCODEGEN_VERSION: "2.43.0"
+
+jobs:
+  ios18:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        run: |
+          set -euo pipefail
+          XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          test -n "$XCODE" || { echo '::error::Xcode 26 is missing'; exit 1; }
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+
+      - name: Install iOS 18 Simulator runtime when needed
+        run: |
+          set -euo pipefail
+          if ! xcrun simctl list runtimes | grep -q 'iOS 18.5'; then
+            xcodebuild -downloadPlatform iOS -buildVersion 18.5
+          fi
+          xcrun simctl list runtimes
+
+      - name: Cache XcodeGen
+        id: xcodegen-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/xcodegen
+          key: xcodegen-${{ env.XCODEGEN_VERSION }}
+
+      - name: Install XcodeGen
+        run: |
+          set -euo pipefail
+          if [ ! -x "$HOME/xcodegen/bin/xcodegen" ]; then
+            if curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" \
+                "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"; then
+              unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen"
+              mkdir -p "$HOME/xcodegen"
+              cp -R "$RUNNER_TEMP/xcodegen/xcodegen/." "$HOME/xcodegen/"
+            else
+              brew install xcodegen
+              mkdir -p "$HOME/xcodegen/bin"
+              ln -sf "$(command -v xcodegen)" "$HOME/xcodegen/bin/xcodegen"
+            fi
+          fi
+          echo "$HOME/xcodegen/bin" >> "$GITHUB_PATH"
+
+      - name: Generate project and resolve packages
+        working-directory: apps/ios
+        run: |
+          xcodegen generate
+          xcodebuild -resolvePackageDependencies -project Gary.xcodeproj -scheme Gary
+
+      - name: Select iOS 18 simulator
+        id: sim
+        run: |
+          set -euo pipefail
+          UDID=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          matches = [d for runtime, entries in devices.items() if "iOS-18-5" in runtime
+                     for d in entries if d.get("isAvailable") and d["name"].startswith("iPhone")]
+          matches.sort(key=lambda d: "Pro" in d["name"], reverse=True)
+          print(matches[0]["udid"] if matches else "")
+          ')
+          test -n "$UDID" || { xcrun simctl list devices available; echo '::error::iOS 18 iPhone simulator unavailable'; exit 1; }
+          xcrun simctl boot "$UDID" || true
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+
+      - name: Run unit and UI tests against fake Gary server
+        run: |
+          set -euo pipefail
+          python3 apps/ios/ci/fake_daemon.py --port 7517 > "$RUNNER_TEMP/fake_daemon.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/fake_daemon.pid"
+          sudo ifconfig lo0 alias 100.64.0.2 255.255.255.255
+          python3 apps/ios/ci/fake_daemon.py --host 100.64.0.2 --port 7518 \
+            > "$RUNNER_TEMP/netbird_fake_daemon.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/netbird_fake_daemon.pid"
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:7517/v1/health \
+                && curl -fsS http://100.64.0.2:7518/v1/health; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:7517/v1/health
+          curl -fsS http://100.64.0.2:7518/v1/health
+          set +e
+          xcodebuild test -project apps/ios/Gary.xcodeproj -scheme Gary \
+            -destination 'id=${{ steps.sim.outputs.udid }}' \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            -resultBundlePath "$RUNNER_TEMP/GaryTests.xcresult" \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
+            PROVISIONING_PROFILE_SPECIFIER= COMPILER_INDEX_STORE_ENABLE=NO \
+            > "$RUNNER_TEMP/xcodebuild.log" 2>&1
+          status=$?
+          grep -E 'error:|warning:|Test |✔|✘|\*\* ' "$RUNNER_TEMP/xcodebuild.log" | tail -300 || true
+          if grep -Eq 'Test Case .* skipped|Executed [0-9]+ tests?, [1-9][0-9]* skipped' "$RUNNER_TEMP/xcodebuild.log"; then
+            echo '::error::One or more tests skipped'
+            status=1
+          fi
+          exit "$status"
+
+      - name: Capture screenshots
+        if: always() && steps.sim.outputs.udid != ''
+        run: |
+          if curl -fsS http://127.0.0.1:7517/v1/health; then
+            bash apps/ios/ci/screenshots.sh "${{ steps.sim.outputs.udid }}" \
+              "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/Gary.app" "$RUNNER_TEMP/screenshots"
+          fi
+
+      - name: Build unsigned device IPA
+        if: success()
+        run: bash apps/ios/ci/build-sidestore-ipa.sh "$RUNNER_TEMP/dd" "$RUNNER_TEMP/ios18"
+
+      - name: Test iOS 26 runtime when available
+        if: always()
+        run: |
+          set -euo pipefail
+          UDID=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          matches = [d for runtime, entries in devices.items() if "iOS-26" in runtime
+                     for d in entries if d.get("isAvailable") and d["name"].startswith("iPhone")]
+          matches.sort(key=lambda d: "Pro" in d["name"], reverse=True)
+          print(matches[0]["udid"] if matches else "")
+          ')
+          if [ -z "$UDID" ]; then
+            echo '::notice::No iOS 26 simulator runtime on this runner. iOS 18.5 remains the required test.'
+            exit 0
+          fi
+          xcrun simctl boot "$UDID" || true
+          set +e
+          xcodebuild test -project apps/ios/Gary.xcodeproj -scheme Gary \
+            -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd26" \
+            -resultBundlePath "$RUNNER_TEMP/GaryTests-iOS26.xcresult" \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
+            PROVISIONING_PROFILE_SPECIFIER= COMPILER_INDEX_STORE_ENABLE=NO \
+            > "$RUNNER_TEMP/xcodebuild-iOS26.log" 2>&1
+          status=$?
+          grep -E 'error:|warning:|Test |✔|✘|\*\* ' "$RUNNER_TEMP/xcodebuild-iOS26.log" | tail -300 || true
+          exit "$status"
+
+      - name: Upload build, test, and screenshot artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gary-ios18-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/ios18/Gary-iOS18-SideStore.ipa
+            ${{ runner.temp }}/ios18/Gary-iOS18.ipa
+            ${{ runner.temp }}/ios18/SHA256SUMS
+            ${{ runner.temp }}/ios18/device-build.log
+            ${{ runner.temp }}/ios18/full-verification.log
+            ${{ runner.temp }}/ios18/sidestore-verification.log
+            ${{ runner.temp }}/xcodebuild.log
+            ${{ runner.temp }}/xcodebuild-iOS26.log
+            ${{ runner.temp }}/fake_daemon.log
+            ${{ runner.temp }}/netbird_fake_daemon.log
+            ${{ runner.temp }}/GaryTests.xcresult
+            ${{ runner.temp }}/GaryTests-iOS26.xcresult
+            ${{ runner.temp }}/screenshots
+          if-no-files-found: ignore
+          retention-days: 30

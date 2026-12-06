@@ -1203,13 +1203,14 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=7517)
     parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args()
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    server = ThreadingHTTPServer((args.host, args.port), Handler)
     server.daemon_threads = True
     server.verbose = args.verbose
-    print(f"fake gary serve on http://127.0.0.1:{args.port}", flush=True)
+    print(f"fake gary serve on http://{args.host}:{args.port}", flush=True)
     server.serve_forever()
 
 

@@ -96,7 +96,7 @@ PY
     executable=$(plist "$info" CFBundleExecutable)
     verify_binary "$path/$executable" bundle
     ent="$WORK/signed-${path##*/}.plist"
-    expected="$WORK/${executable}.plist"
+    expected="$staging/${executable}.plist"
     /usr/bin/codesign -d --entitlements - --xml "$path" > "$ent"
     python3 - "$ent" "$expected" <<'PY'
 import plistlib

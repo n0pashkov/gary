@@ -2,7 +2,7 @@
 
 - Upstream base: `fd5b3430ad90ab5b6482011b0189f15d01d544a0` from `TheSolyboy/gary` `main`.
 - Fork: `n0pashkov/gary`; branch: `ios18-compat`; remotes: `origin` and `upstream`.
-- Current stage: fixing iOS 26 picker visibility and keyboard dismissal regressions; the required iOS 18.5 simulator run and both device packages pass.
+- Current stage: iOS 18.5 port and packages are verified; completed the iOS 18 deliverables; iOS 26 regression verification remains unresolved.
 
 ## Implemented
 
@@ -10,9 +10,18 @@
 - SideStore connection sharing through a protected App Group file while the main app retains its Keychain entry; separate full and SideStore IPA profiles.
 - ATS exception scoped to the NetBird overlay CIDR; HTTPS keeps standard certificate checks.
 - iOS 18 workflow generates the project, resolves packages, runs simulator tests, captures screens, builds both arm64 device IPAs, verifies them, and uploads logs and artifacts.
+- Follow-up CI startup mitigation in commit `8837c58`: shut down the iOS 18 simulator, wait for the iOS 26 simulator to boot, and disable parallel test execution on iOS 26.
 - Replaced the memory screen's `WKWebView.callAsyncJavaScript` with `evaluateJavaScript`; the simulator previously failed to load `libswiftWebKit.dylib` on app launch.
 
 ## Latest CI run
+
+- Run `47784599977`: https://github.com/n0pashkov/gary/actions/runs/47784599977
+- Tested commit `2da19d9866addfb2f35b4b219948149e7bb39a7d`. Required iOS 18.5 checks passed: 154 Swift tests in 29 suites, all 11 UI tests, all 35 screenshots, and package verification for both arm64 iPhone IPAs. Both downloaded IPAs passed local SHA-256 and ZIP integrity checks.
+- The overall job failed because the optional iOS 26 step timed out after 30 minutes while Xcode prepared/signed the UI test runner. No iOS 26 XCTest case started. Logs and partial results are in `dist/ios18/`.
+- Local artifact directory: `/home/justnik/Projects/gary-ios18/dist/ios18/`.
+
+- Follow-up run `47799828172`: https://github.com/n0pashkov/gary/actions/runs/47799828172
+- Commit `8837c582fe92338e95d0836747d62302fe674bf0`; the job was cancelled while queued and no runner started. The simulator startup mitigation remains unverified.
 
 - Run `47778517184`: https://github.com/n0pashkov/gary/actions/runs/47778517184
 - iOS 18.5 passed 154 unit tests and all 11 UI tests; all 35 screenshots completed; both arm64 iPhone IPAs passed package verification. The iOS 26 suite ran and failed three UI tests: the model row was not materialized in the picker, and the keyboard remained visible in the page/back and picker-sheet checks. The standalone sidebar keyboard check and all three artifact/Quiff tests passed. Current work adds picker scrolling, gives keyboard dismissal a responder-chain fallback when window editing does not end, and allows five seconds for simulator keyboard transitions.
@@ -57,13 +66,12 @@
 - The fixed graph fixture produced 90 memories and 245 edges in the memory screenshot.
 - The optional iOS 26 run failed three UI tests: one reused an approval event already consumed during iOS 18 tests, and two launched from Home while expecting chat controls. Current changes restart the fake daemon before screenshots and iOS 26 tests, and open the `s-tools` fixture explicitly in picker tests.
 - The reusable daemon restart script passed a local two-restart smoke check; workflow lint, Python parsing, shell syntax, and `git diff --check` passed.
-- The downloaded artifacts for run `47732139877` are at `/tmp/gary-ios18-run-47732139877/gary-ios18-4/`. Earlier verified local packages remain in `dist/ios18/` until the next successful run replaces them.
+- The downloaded artifacts for run `47732139877` are at `/tmp/gary-ios18-run-47732139877/gary-ios18-4/`.
 
 ## Next actions
 
-1. Commit and push the iOS 26 picker and keyboard fixes, then rerun the workflow.
-2. Verify iOS 18 and iOS 26 UI tests, screenshots, both IPAs, and the fake-daemon log.
-3. Replace `dist/ios18/` with the newest fully successful run's IPA, checksum, xcresult, logs, and screenshots; write `FINAL_REPORT.md` and update compatibility docs with verified results.
+1. Rerun the workflow when a macOS runner is available and inspect the iOS 26 tests.
+2. Install and exercise the SideStore IPA on a physical iPhone with a real Gary Server and NetBird connection.
 
 ## Limits
 

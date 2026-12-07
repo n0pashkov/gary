@@ -25,7 +25,14 @@ Free-account signing has Apple-imposed app and App ID limits. The SideStore buil
 
 ## Build locally on macOS
 
-Install Xcode 26 and XcodeGen 2.43.0, then run:
+Install Xcode 26 and XcodeGen 2.43.0. From the repository root, start the fake Gary server before running `xcodebuild test`:
+
+```sh
+sudo ifconfig lo0 alias 100.64.0.2 255.255.255.255
+python3 apps/ios/ci/fake_daemon.py --host 100.64.0.2 --port 7517 &
+```
+
+Then generate the project, resolve packages and run the test suites:
 
 ```sh
 cd apps/ios
@@ -35,14 +42,7 @@ xcodebuild test -project Gary.xcodeproj -scheme Gary \
   -destination 'platform=iOS Simulator,name=iPhone 16 Pro,OS=18.5'
 ```
 
-To regenerate the test server screenshot set on macOS, add the ATS-allowed loopback address and start the fake server from the repository root:
-
-```sh
-sudo ifconfig lo0 alias 100.64.0.2 255.255.255.255
-python3 apps/ios/ci/fake_daemon.py --host 100.64.0.2 --port 7517 &
-```
-
-Then run `apps/ios/ci/screenshots.sh` with an available iOS 18 simulator identifier and the built app path. To build and validate both device IPAs, run `apps/ios/ci/build-sidestore-ipa.sh DERIVED_DATA OUTPUT_DIRECTORY` from the repository root.
+From the repository root, run `apps/ios/ci/screenshots.sh` with an available iOS 18 simulator identifier and the built app path to regenerate screenshots. To build and validate both device IPAs, run `apps/ios/ci/build-sidestore-ipa.sh DERIVED_DATA OUTPUT_DIRECTORY` from the repository root.
 
 ## Sync with upstream
 

@@ -126,7 +126,7 @@ jobs:
 
       - name: Test iOS 26 runtime when available
         if: success() && steps.ios18tests.outcome == 'success'
-        timeout-minutes: 20
+        timeout-minutes: 30
         run: |
           set -euo pipefail
           UDID=$(xcrun simctl list devices available --json | python3 -c '

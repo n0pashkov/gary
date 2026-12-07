@@ -14,6 +14,10 @@
 
 ## Latest CI run
 
+- Run `47769174329`: https://github.com/n0pashkov/gary/actions/runs/47769174329
+- The iOS 18.5 suite passed (154 unit tests and 11 UI tests), all 35 screenshots completed, and both arm64 IPAs passed package verification. The optional iOS 26 step hit its 20-minute timeout before XCTest started: its partial log ends during build, the result bundle is empty, and the fake daemon received no app requests from that step. The iOS 26 step timeout is now 30 minutes for the next run.
+- The run artifact is at `/tmp/gary-ios18-run-47769174329/gary-ios18-12/`.
+
 - Run `47761378068`: https://github.com/n0pashkov/gary/actions/runs/47761378068
 - All iOS 18 unit and UI tests passed (154 unit tests and 11 UI tests); 35 screenshots completed; both arm64 IPA builds and package verification passed. The optional iOS 26 suite had three failures: the model picker and keyboard picker could not find the `choice-chip` toolbar item, and the page/back keyboard test found the keyboard still visible after opening Settings. The selector already searched all accessibility element types, so the picker issue is now tracked as a toolbar layout problem.
 - The run artifact is at `/tmp/gary-ios18-run-47761378068/`. It includes both IPAs, iOS 18 and iOS 26 xcresult bundles, screenshots, fake daemon log, and build/test logs.
@@ -49,7 +53,7 @@
 
 ## Next actions
 
-1. Commit and push the iOS 26 toolbar-width and composer-disappearance fixes, then rerun the workflow.
+1. Commit and push the 30-minute iOS 26 step timeout, then rerun the workflow.
 2. Verify iOS 18 and iOS 26 UI tests, screenshots, both IPAs, and the fake-daemon log.
 3. Replace `dist/ios18/` with the newest fully successful run's IPA, checksum, xcresult, logs, and screenshots; write `FINAL_REPORT.md` and update compatibility docs with verified results.
 

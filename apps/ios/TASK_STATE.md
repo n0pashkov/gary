@@ -14,6 +14,9 @@
 
 ## Latest CI run
 
+- Run `47737738884`: https://github.com/n0pashkov/gary/actions/runs/47737738884
+- XcodeGen, package resolution, iOS 18 build, screenshots, both arm64 IPA builds, and artifact upload succeeded. The iOS 18 suite passed all 154 unit tests and 10 of 11 UI tests; the model picker test incorrectly tried to reopen a picker that remains open for a new chat. The iOS 26 step was skipped because of that test failure.
+- The fake-daemon restart before screenshots succeeded. The downloaded run artifact will be used to inspect the UI failure and verify the approval screenshot and packages.
 - Run `47732139877`: https://github.com/n0pashkov/gary/actions/runs/47732139877
 - XcodeGen, package resolution, iOS 18.5 simulator tests (154 tests across 29 suites), 35 screenshots, both arm64 IPA builds, package verification, and artifact upload succeeded.
 - The fixed graph fixture produced 90 memories and 245 edges in the memory screenshot.
@@ -23,8 +26,8 @@
 
 ## Next actions
 
-1. Commit and push the daemon-isolation and deterministic UI-test fixes.
-2. Rerun CI and inspect iOS 18 and iOS 26 unit/UI tests, the approval and memory screenshots, and the fake-daemon log.
+1. Commit and push the picker-test correction, then rerun the workflow.
+2. Inspect iOS 18 and iOS 26 unit/UI tests, the approval and memory screenshots, and the fake-daemon log.
 3. Replace `dist/ios18/` with the newest run's IPA, checksum, xcresult, logs, and screenshots; write `FINAL_REPORT.md` and update compatibility docs with verified results.
 
 ## Limits

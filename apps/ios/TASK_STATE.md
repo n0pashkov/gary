@@ -14,6 +14,9 @@
 
 ## Latest CI run
 
+- Run `47739811252`: https://github.com/n0pashkov/gary/actions/runs/47739811252
+- XcodeGen, package resolution, 154 unit tests, screenshots, both arm64 IPA builds, and artifact upload succeeded. The iOS 18 UI suite had two failures: picker effort was queried in a new-chat sheet before its lower section was materialized, and the keyboard navigation test tapped Home before waiting for the sidebar to hide the keyboard. The iOS 26 step was skipped.
+- The run artifact is at `/tmp/gary-ios18-run-47739811252/gary-ios18-6/`. Screenshot capture and both ad-hoc IPA packages were produced.
 - Run `47737738884`: https://github.com/n0pashkov/gary/actions/runs/47737738884
 - XcodeGen, package resolution, iOS 18 build, screenshots, both arm64 IPA builds, and artifact upload succeeded. The iOS 18 suite passed all 154 unit tests and 10 of 11 UI tests; the model picker test incorrectly tried to reopen a picker that remains open for a new chat. The iOS 26 step was skipped because of that test failure.
 - The fake-daemon restart before screenshots succeeded. The downloaded run artifact will be used to inspect the UI failure and verify the approval screenshot and packages.
@@ -26,7 +29,7 @@
 
 ## Next actions
 
-1. Commit and push the picker-test correction, then rerun the workflow.
+1. Commit and push the deterministic picker and keyboard-test fixes, then rerun the workflow.
 2. Inspect iOS 18 and iOS 26 unit/UI tests, the approval and memory screenshots, and the fake-daemon log.
 3. Replace `dist/ios18/` with the newest run's IPA, checksum, xcresult, logs, and screenshots; write `FINAL_REPORT.md` and update compatibility docs with verified results.
 

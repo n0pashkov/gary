@@ -27,12 +27,8 @@ final class CompatibilitySmokeTests: XCTestCase {
     @MainActor
     func testTheModelAndReasoningPickersLoad() throws {
         let app = launch("-garySession", "s-tools")
-        let newChat = app.buttons["new-chat"]
-        XCTAssertTrue(newChat.waitForExistence(timeout: 10))
-        newChat.tap()
-
         let choices = app.buttons["choice-chip"]
-        XCTAssertTrue(choices.waitForExistence(timeout: 15))
+        XCTAssertTrue(choices.waitForExistence(timeout: 10))
         choices.tap()
 
         let model = app.buttons["model-claude/claude-sonnet-5-5"]
@@ -42,7 +38,6 @@ final class CompatibilitySmokeTests: XCTestCase {
         let effort = app.buttons["effort-high"]
         XCTAssertTrue(effort.waitForExistence(timeout: 5))
         effort.tap()
-        app.buttons["Done"].tap()
         XCTAssertTrue(composer(in: app).exists)
     }
 

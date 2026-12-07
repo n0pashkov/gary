@@ -35,6 +35,7 @@ final class KeyboardTests: XCTestCase {
             XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
 
             app.buttons["sidebar"].tap()
+            XCTAssertTrue(waitForNoKeyboard(app), "the keyboard stayed up over the side bar")
             let row = app.buttons[page].firstMatch
             XCTAssertTrue(row.waitForExistence(timeout: 5), "no \(page) in the side bar")
             row.tap()

@@ -58,7 +58,7 @@ final class KeyboardTests: XCTestCase {
 
     @MainActor
     func testThePickerSheetPutsTheKeyboardAway() throws {
-        let app = launch()
+        let app = launch("-garySession", "s-tools")
         let composer = composerField(app)
         XCTAssertTrue(composer.waitForExistence(timeout: 10))
         composer.tap()
@@ -70,9 +70,9 @@ final class KeyboardTests: XCTestCase {
     // --- helpers -------------------------------------------------------------------------------
 
     @MainActor
-    private func launch() -> XCUIApplication {
+    private func launch(_ arguments: String...) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-garyURL", "http://100.64.0.2:7517", "-garyToken", "ci-fake-token"]
+        app.launchArguments = ["-garyURL", "http://100.64.0.2:7517", "-garyToken", "ci-fake-token"] + arguments
         app.launch()
         return app
     }

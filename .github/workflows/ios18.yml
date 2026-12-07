@@ -92,14 +92,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo ifconfig lo0 alias 100.64.0.2 255.255.255.255
-          python3 apps/ios/ci/fake_daemon.py --host 100.64.0.2 --port 7517 \
-            > "$RUNNER_TEMP/fake_daemon.log" 2>&1 &
-          echo $! > "$RUNNER_TEMP/fake_daemon.pid"
-          for attempt in $(seq 1 20); do
-            if curl -fsS http://100.64.0.2:7517/v1/health; then break; fi
-            sleep 1
-          done
-          curl -fsS http://100.64.0.2:7517/v1/health
+          bash apps/ios/ci/restart_fake_daemon.sh
           set +e
           xcodebuild test -project apps/ios/Gary.xcodeproj -scheme Gary \
             -destination 'id=${{ steps.sim.outputs.udid }}' \
@@ -121,6 +114,7 @@ jobs:
         timeout-minutes: 5
         run: |
           if curl -fsS http://100.64.0.2:7517/v1/health; then
+            bash apps/ios/ci/restart_fake_daemon.sh
             bash apps/ios/ci/screenshots.sh "${{ steps.sim.outputs.udid }}" \
               "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/Gary.app" "$RUNNER_TEMP/screenshots"
           fi
@@ -147,6 +141,7 @@ jobs:
             echo '::notice::No iOS 26 simulator runtime on this runner. iOS 18.5 remains the required test.'
             exit 0
           fi
+          bash apps/ios/ci/restart_fake_daemon.sh
           xcrun simctl boot "$UDID" || true
           set +e
           xcodebuild test -project apps/ios/Gary.xcodeproj -scheme Gary \

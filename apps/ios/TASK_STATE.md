@@ -2,7 +2,7 @@
 
 - Upstream base: `fd5b3430ad90ab5b6482011b0189f15d01d544a0` from `TheSolyboy/gary` `main`.
 - Fork: `n0pashkov/gary`; branch: `ios18-compat`; remotes: `origin` and `upstream`.
-- Current stage: port builds and launches on the iOS 18.5 simulator; fixing test and fake-server issues before the final CI run.
+- Current stage: iOS 18.5 simulator tests, screenshots, and both IPA builds pass; isolating the optional iOS 26 runtime test before final verification.
 
 ## Implemented
 
@@ -14,18 +14,18 @@
 
 ## Latest CI run
 
-- Run `47728818231`: https://github.com/n0pashkov/gary/actions/runs/47728818231
-- XcodeGen, package resolution, simulator selection, screenshot capture, both IPA builds, package verification, and artifact upload succeeded.
-- Simulator tests found two incorrect expectations: the existing-chat picker dismisses after model selection, and clearing the SideStore App Group copy must leave the app's Keychain source intact. Both tests are corrected locally.
-- Screenshot and server logs found a fake-daemon bug: the memory graph client sends `limit=all`, but the route tried `int("all")`. The route and a graph-loading UI regression test are corrected locally.
-- The run captured 35 screenshots and produced both IPAs. The memory screenshot shows the fake-daemon error above; the corrected run must replace it.
-- The downloaded artifacts are in `dist/ios18/`. Both IPAs passed ZIP and local plist/Mach-O checks: iPhoneOS, arm64, minimum iOS 18.0, bundle IDs, and ATS range. macOS verification logs show valid ad-hoc signatures and the expected entitlements.
+- Run `47732139877`: https://github.com/n0pashkov/gary/actions/runs/47732139877
+- XcodeGen, package resolution, iOS 18.5 simulator tests (154 tests across 29 suites), 35 screenshots, both arm64 IPA builds, package verification, and artifact upload succeeded.
+- The fixed graph fixture produced 90 memories and 245 edges in the memory screenshot.
+- The optional iOS 26 run failed three UI tests: one reused an approval event already consumed during iOS 18 tests, and two launched from Home while expecting chat controls. Current changes restart the fake daemon before screenshots and iOS 26 tests, and open the `s-tools` fixture explicitly in picker tests.
+- The reusable daemon restart script passed a local two-restart smoke check; workflow lint, Python parsing, shell syntax, and `git diff --check` passed.
+- The downloaded artifacts for run `47732139877` are at `/tmp/gary-ios18-run-47732139877/gary-ios18-4/`. Earlier verified local packages remain in `dist/ios18/` until the next successful run replaces them.
 
 ## Next actions
 
-1. Commit and push the focused test/fake-server fixes.
-2. Rerun CI and inspect unit/UI tests, the memory screenshot, and the fake-daemon log.
-3. Replace `dist/ios18/` with the newest run's IPA, checksum, xcresult, logs, and screenshots; write `FINAL_REPORT.md`.
+1. Commit and push the daemon-isolation and deterministic UI-test fixes.
+2. Rerun CI and inspect iOS 18 and iOS 26 unit/UI tests, the approval and memory screenshots, and the fake-daemon log.
+3. Replace `dist/ios18/` with the newest run's IPA, checksum, xcresult, logs, and screenshots; write `FINAL_REPORT.md` and update compatibility docs with verified results.
 
 ## Limits
 

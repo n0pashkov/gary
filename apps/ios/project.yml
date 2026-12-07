@@ -71,7 +71,6 @@ targets:
         NSPhotoLibraryAddUsageDescription: Gary saves images from a chat to your photos when you ask it to.
         NSLocalNetworkUsageDescription: Gary connects to gary serve on your own network when you give it a local address.
         NSAppTransportSecurity: &garyTransportSecurity
-          NSAllowsLocalNetworking: true
           NSExceptionDomains:
             "100.64.0.0/10":
               NSExceptionAllowsInsecureHTTPLoads: true
@@ -141,15 +140,20 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.gary.tests
         GENERATE_INFOPLIST_FILE: YES
-  # Drives the real app against the fake gary serve (ci/fake_daemon.py on 127.0.0.1:7517);
+  # Drives the real app against the fake gary serve on the NetBird overlay address;
   # skips itself when the fake is not running.
   GaryUITests:
     type: bundle.ui-testing
     platform: iOS
     sources:
       - path: GaryUITests
+        excludes: [Info.plist]
     dependencies:
       - target: Gary
+    info:
+      path: GaryUITests/Info.plist
+      properties:
+        NSAppTransportSecurity: *garyTransportSecurity
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.gary.uitests

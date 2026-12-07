@@ -19,7 +19,7 @@ env:
 jobs:
   ios18:
     runs-on: macos-15
-    timeout-minutes: 60
+    timeout-minutes: 105
     steps:
       - uses: actions/checkout@v4
 
@@ -64,6 +64,7 @@ jobs:
           echo "$HOME/xcodegen/bin" >> "$GITHUB_PATH"
 
       - name: Generate project and resolve packages
+        id: generate
         working-directory: apps/ios
         run: |
           xcodegen generate
@@ -86,21 +87,19 @@ jobs:
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
 
       - name: Run unit and UI tests against fake Gary server
+        id: ios18tests
+        timeout-minutes: 40
         run: |
           set -euo pipefail
-          python3 apps/ios/ci/fake_daemon.py --port 7517 > "$RUNNER_TEMP/fake_daemon.log" 2>&1 &
-          echo $! > "$RUNNER_TEMP/fake_daemon.pid"
           sudo ifconfig lo0 alias 100.64.0.2 255.255.255.255
-          python3 apps/ios/ci/fake_daemon.py --host 100.64.0.2 --port 7518 \
-            > "$RUNNER_TEMP/netbird_fake_daemon.log" 2>&1 &
-          echo $! > "$RUNNER_TEMP/netbird_fake_daemon.pid"
+          python3 apps/ios/ci/fake_daemon.py --host 100.64.0.2 --port 7517 \
+            > "$RUNNER_TEMP/fake_daemon.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/fake_daemon.pid"
           for attempt in $(seq 1 20); do
-            if curl -fsS http://127.0.0.1:7517/v1/health \
-                && curl -fsS http://100.64.0.2:7518/v1/health; then break; fi
+            if curl -fsS http://100.64.0.2:7517/v1/health; then break; fi
             sleep 1
           done
-          curl -fsS http://127.0.0.1:7517/v1/health
-          curl -fsS http://100.64.0.2:7518/v1/health
+          curl -fsS http://100.64.0.2:7517/v1/health
           set +e
           xcodebuild test -project apps/ios/Gary.xcodeproj -scheme Gary \
             -destination 'id=${{ steps.sim.outputs.udid }}' \
@@ -119,18 +118,21 @@ jobs:
 
       - name: Capture screenshots
         if: always() && steps.sim.outputs.udid != ''
+        timeout-minutes: 5
         run: |
-          if curl -fsS http://127.0.0.1:7517/v1/health; then
+          if curl -fsS http://100.64.0.2:7517/v1/health; then
             bash apps/ios/ci/screenshots.sh "${{ steps.sim.outputs.udid }}" \
               "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/Gary.app" "$RUNNER_TEMP/screenshots"
           fi
 
       - name: Build unsigned device IPA
-        if: success()
+        if: always() && steps.generate.outcome == 'success'
+        timeout-minutes: 15
         run: bash apps/ios/ci/build-sidestore-ipa.sh "$RUNNER_TEMP/dd" "$RUNNER_TEMP/ios18"
 
       - name: Test iOS 26 runtime when available
-        if: always()
+        if: success() && steps.ios18tests.outcome == 'success'
+        timeout-minutes: 20
         run: |
           set -euo pipefail
           UDID=$(xcrun simctl list devices available --json | python3 -c '
@@ -172,7 +174,6 @@ jobs:
             ${{ runner.temp }}/xcodebuild.log
             ${{ runner.temp }}/xcodebuild-iOS26.log
             ${{ runner.temp }}/fake_daemon.log
-            ${{ runner.temp }}/netbird_fake_daemon.log
             ${{ runner.temp }}/GaryTests.xcresult
             ${{ runner.temp }}/GaryTests-iOS26.xcresult
             ${{ runner.temp }}/screenshots

@@ -54,7 +54,7 @@ cd apps/ios && xcodegen generate && open Gary.xcodeproj
 ```
 
 CI (`.github/workflows/ios.yml`) generates the project on `macos-15` with Xcode 26, runs the tests
-on one simulator, then starts `ci/fake_daemon.py` and screenshots every screen.
+on one simulator against `ci/fake_daemon.py` at `100.64.0.2:7517`, then screenshots every screen.
 
 ## Launch arguments
 
@@ -63,7 +63,7 @@ A connection given this way is never saved.
 
 | argument | what |
 |---|---|
-| `-garyURL http://127.0.0.1:7517 -garyToken t` | connect to this daemon |
+| `-garyURL http://100.64.0.2:7517 -garyToken t` | connect over the NetBird overlay |
 | `-garyPage memory` | open over the chat: `sidebar`, `home`, `jobs`, `skills`, `learning`, `memory`, `memory-list`, `settings`, `artifacts`, `artifact-<id>`, `settings-<page>` (`settings-features`, `settings-voice`, ...) |
 | `-garySpeech nb-NO` | start with this speech language for voice input |
 | `-garySession s-live` | open this session instead of a new chat |

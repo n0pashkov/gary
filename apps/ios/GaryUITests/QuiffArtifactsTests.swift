@@ -1,7 +1,7 @@
 import XCTest
 
 /// Quiff in the transcript and artifacts on the phone, against the fake gary serve
-/// (apps/ios/ci/fake_daemon.py on 127.0.0.1:7517; without it the tests skip):
+/// (apps/ios/ci/fake_daemon.py on 100.64.0.2:7517; without it the tests skip):
 ///
 /// - Quiff waits in a new chat's composer, jumps into the transcript with the first message and
 ///   works there; there is exactly one `turn-quiff` at every moment, and none in the composer
@@ -14,7 +14,7 @@ import XCTest
 final class QuiffArtifactsTests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
-        try XCTSkipUnless(fakeIsUp(), "the fake gary serve is not running on 127.0.0.1:7517")
+        try XCTSkipUnless(fakeIsUp(), "the fake gary serve is not running on 100.64.0.2:7517")
     }
 
     @MainActor
@@ -101,7 +101,7 @@ final class QuiffArtifactsTests: XCTestCase {
     @MainActor
     private func start(_ extra: String...) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-garyURL", "http://127.0.0.1:7517", "-garyToken", "ci-fake-token"] + extra
+        app.launchArguments = ["-garyURL", "http://100.64.0.2:7517", "-garyToken", "ci-fake-token"] + extra
         app.launch()
         return app
     }
@@ -115,7 +115,7 @@ final class QuiffArtifactsTests: XCTestCase {
     }
 
     private func fakeIsUp() -> Bool {
-        guard let url = URL(string: "http://127.0.0.1:7517/v1/health"),
+        guard let url = URL(string: "http://100.64.0.2:7517/v1/health"),
             let data = try? Data(contentsOf: url)
         else { return false }
         return String(decoding: data, as: UTF8.self).contains("\"ok\"")

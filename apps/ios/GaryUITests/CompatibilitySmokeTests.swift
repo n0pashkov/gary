@@ -1,22 +1,22 @@
 import XCTest
 
-/// Run against the two fake-server addresses started by ios18.yml.
+/// Run against the fake server bound to the NetBird overlay address by ios18.yml.
 final class CompatibilitySmokeTests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
-        try XCTSkipUnless(fakeIsUp("http://127.0.0.1:7517/v1/health"), "the fake gary serve is not running")
+        try XCTSkipUnless(fakeIsUp("http://100.64.0.2:7517/v1/health"), "the fake gary serve is not running")
     }
 
     @MainActor
     func testManualPairingConnectsOverTheNetBirdOverlayAddress() throws {
-        try XCTSkipUnless(fakeIsUp("http://100.64.0.2:7518/v1/health"), "the overlay fake gary serve is not running")
+        try XCTSkipUnless(fakeIsUp("http://100.64.0.2:7517/v1/health"), "the overlay fake gary serve is not running")
         let app = XCUIApplication()
         app.launch()
 
         let address = app.textFields["connect.address"]
         XCTAssertTrue(address.waitForExistence(timeout: 10))
         address.tap()
-        address.typeText("http://100.64.0.2:7518")
+        address.typeText("http://100.64.0.2:7517")
         let token = app.secureTextFields["connect.token"]
         token.tap()
         token.typeText("ci-fake-token")
@@ -66,7 +66,7 @@ final class CompatibilitySmokeTests: XCTestCase {
     @MainActor
     private func launch(_ arguments: String...) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-garyURL", "http://127.0.0.1:7517", "-garyToken", "ci-fake-token"] + arguments
+        app.launchArguments = ["-garyURL", "http://100.64.0.2:7517", "-garyToken", "ci-fake-token"] + arguments
         app.launch()
         return app
     }

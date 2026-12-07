@@ -35,7 +35,14 @@ xcodebuild test -project Gary.xcodeproj -scheme Gary \
   -destination 'platform=iOS Simulator,name=iPhone 16 Pro,OS=18.5'
 ```
 
-To regenerate the test server screenshot set, start the fake server from the repository root and run `apps/ios/ci/screenshots.sh` with an available iOS 18 simulator identifier and the built app path. To build and validate both device IPAs, run `apps/ios/ci/build-sidestore-ipa.sh DERIVED_DATA OUTPUT_DIRECTORY` from the repository root.
+To regenerate the test server screenshot set on macOS, add the ATS-allowed loopback address and start the fake server from the repository root:
+
+```sh
+sudo ifconfig lo0 alias 100.64.0.2 255.255.255.255
+python3 apps/ios/ci/fake_daemon.py --host 100.64.0.2 --port 7517 &
+```
+
+Then run `apps/ios/ci/screenshots.sh` with an available iOS 18 simulator identifier and the built app path. To build and validate both device IPAs, run `apps/ios/ci/build-sidestore-ipa.sh DERIVED_DATA OUTPUT_DIRECTORY` from the repository root.
 
 ## Sync with upstream
 

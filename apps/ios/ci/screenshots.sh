@@ -3,7 +3,7 @@
 #
 #   apps/ios/ci/screenshots.sh <simulator udid> <path to Gary.app> <out dir>
 #
-# The fake daemon (fake_daemon.py) must already listen on 127.0.0.1:7517. The app is launched
+# The fake daemon (fake_daemon.py) must already listen on 100.64.0.2:7517. The app is launched
 # with arguments that point it there and open a screen, so nothing is typed. Each shot is a fresh
 # launch, so one state cannot leak into the next.
 set -euo pipefail
@@ -12,7 +12,7 @@ UDID=$1
 APP=$2
 OUT=$3
 BUNDLE=com.example.gary
-GARY=(-garyURL http://127.0.0.1:7517 -garyToken ci-fake-token)
+GARY=(-garyURL http://100.64.0.2:7517 -garyToken ci-fake-token)
 
 mkdir -p "$OUT"
 xcrun simctl bootstatus "$UDID" -b

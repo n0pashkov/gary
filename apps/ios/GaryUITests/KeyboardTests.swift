@@ -5,12 +5,12 @@ import XCTest
 /// the headline cut off. Now the keyboard goes down before anything covers the chat, and the
 /// composer must be on screen (above the keyboard if one is up) after every way back.
 ///
-/// Runs against the fake gary serve (apps/ios/ci/fake_daemon.py on 127.0.0.1:7517), which CI
+/// Runs against the fake gary serve (apps/ios/ci/fake_daemon.py on 100.64.0.2:7517), which CI
 /// starts before `xcodebuild test`; without it the tests skip.
 final class KeyboardTests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
-        try XCTSkipUnless(fakeDaemonIsUp(), "the fake gary serve is not running on 127.0.0.1:7517")
+        try XCTSkipUnless(fakeDaemonIsUp(), "the fake gary serve is not running on 100.64.0.2:7517")
     }
 
     @MainActor
@@ -72,7 +72,7 @@ final class KeyboardTests: XCTestCase {
     @MainActor
     private func launch() -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-garyURL", "http://127.0.0.1:7517", "-garyToken", "ci-fake-token"]
+        app.launchArguments = ["-garyURL", "http://100.64.0.2:7517", "-garyToken", "ci-fake-token"]
         app.launch()
         return app
     }
@@ -101,7 +101,7 @@ final class KeyboardTests: XCTestCase {
     }
 
     private func fakeDaemonIsUp() -> Bool {
-        guard let url = URL(string: "http://127.0.0.1:7517/v1/health"),
+        guard let url = URL(string: "http://100.64.0.2:7517/v1/health"),
             let data = try? Data(contentsOf: url)
         else { return false }
         return String(decoding: data, as: UTF8.self).contains("\"ok\"")

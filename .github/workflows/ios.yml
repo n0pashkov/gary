@@ -97,7 +97,9 @@ jobs:
           # Signed "to run locally" (ad hoc) so the simulator gets the entitlements the Keychain
           # test needs; no Apple account is involved. The UI test (GaryUITests) drives the app
           # against the fake gary serve, so it starts first and stays up for the screenshots.
-          python3 apps/ios/ci/fake_daemon.py --port 7517 > "$RUNNER_TEMP/fake_daemon.log" 2>&1 &
+          sudo ifconfig lo0 alias 100.64.0.2 255.255.255.255
+          python3 apps/ios/ci/fake_daemon.py --host 100.64.0.2 --port 7517 \
+            > "$RUNNER_TEMP/fake_daemon.log" 2>&1 &
           sleep 1
           set +e
           xcodebuild test \
@@ -116,10 +118,11 @@ jobs:
       - name: Screenshots against a fake gary serve
         run: |
           set -euo pipefail
-          if ! curl -fsS http://127.0.0.1:7517/v1/health; then
-            python3 apps/ios/ci/fake_daemon.py --port 7517 >> "$RUNNER_TEMP/fake_daemon.log" 2>&1 &
+          if ! curl -fsS http://100.64.0.2:7517/v1/health; then
+            python3 apps/ios/ci/fake_daemon.py --host 100.64.0.2 --port 7517 \
+              >> "$RUNNER_TEMP/fake_daemon.log" 2>&1 &
             sleep 1
-            curl -fsS http://127.0.0.1:7517/v1/health
+            curl -fsS http://100.64.0.2:7517/v1/health
           fi
           bash apps/ios/ci/screenshots.sh "${{ steps.sim.outputs.udid }}" \
             "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/Gary.app" "$RUNNER_TEMP/screenshots"

@@ -93,6 +93,10 @@ PY
     test "$(plist "$info" MinimumOSVersion)" = 18.0
     test "$(plist "$info" CFBundleSupportedPlatforms:0)" = iPhoneOS
     test "$(plist "$info" NSAppTransportSecurity:NSExceptionDomains:100.64.0.0/10:NSExceptionAllowsInsecureHTTPLoads)" = true
+    if /usr/libexec/PlistBuddy -c 'Print :NSAppTransportSecurity:NSAllowsLocalNetworking' "$info" >/dev/null 2>&1; then
+      echo 'NSAllowsLocalNetworking must be absent from the packaged app' >&2
+      exit 1
+    fi
     executable=$(plist "$info" CFBundleExecutable)
     verify_binary "$path/$executable" bundle
     ent="$WORK/signed-${path##*/}.plist"

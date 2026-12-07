@@ -471,7 +471,7 @@ final class AppModel {
 
 /// What the app was launched with: in CI the screenshots start the app pointed at a fake daemon
 /// on the runner, on a given screen, without typing. Read from launch arguments
-/// (`-garyURL http://127.0.0.1:7517 -garyToken t -garyPage memory -garySession s1 -garyDemo x`).
+/// (`-garyURL http://100.64.0.2:7517 -garyToken t -garyPage memory -garySession s1 -garyDemo x`).
 struct LaunchOptions {
     let connection: Connection?
     /// sidebar, home, jobs, skills, learning, memory, memory-list, artifacts, artifact-<id>,

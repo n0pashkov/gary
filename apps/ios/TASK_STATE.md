@@ -14,6 +14,10 @@
 
 ## Latest CI run
 
+- Run `47749436165`: https://github.com/n0pashkov/gary/actions/runs/47749436165
+- The 154 unit tests and all five compatibility smoke tests passed. The picker-sheet and standalone sidebar keyboard tests passed; the page/back keyboard test failed only when waiting for a keyboard element to disappear after returning from Jobs. Screenshots completed in 4m37s, both arm64 IPA builds and verification succeeded, and artifacts uploaded. iOS 26 was skipped because the UI suite failed.
+- The run artifact is at `/tmp/gary-ios18-run-47749436165/gary-ios18-8/`. `waitForNoKeyboard` now checks that the keyboard is absent or has zero height, matching the test's existing visible-keyboard check.
+
 - Run `47743696986` attempt 2: https://github.com/n0pashkov/gary/actions/runs/47743696986
 - The 154 unit tests passed and both arm64 IPA builds plus artifact upload succeeded. Three UI tests failed: the picker test skipped reopening the picker after changing models; the Home navigation and picker-sheet tests found the keyboard still visible. Screenshot capture hit its 5-minute timeout, so the iOS 26 step was skipped.
 - The run artifact is at `/tmp/gary-ios18-run-47743696986/gary-ios18-7/`. The current fix removes `ComposerField`'s repeated programmatic focus request (no caller focuses it programmatically), restores the picker tap in the UI test, and gives screenshot capture 8 minutes.
@@ -33,7 +37,7 @@
 
 ## Next actions
 
-1. Commit and push the picker and focus fixes, then rerun the workflow.
+1. Commit and push the keyboard visibility-check fix, then rerun the workflow.
 2. Inspect iOS 18 and iOS 26 unit/UI tests, screenshots, both IPAs, and the fake-daemon log.
 3. Replace `dist/ios18/` with the newest run's IPA, checksum, xcresult, logs, and screenshots; write `FINAL_REPORT.md` and update compatibility docs with verified results.
 

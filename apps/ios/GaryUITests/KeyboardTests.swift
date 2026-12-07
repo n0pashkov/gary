@@ -97,7 +97,13 @@ final class KeyboardTests: XCTestCase {
 
     @MainActor
     private func waitForNoKeyboard(_ app: XCUIApplication, timeout: TimeInterval = 3) -> Bool {
-        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: app.keyboards.firstMatch)
+        let gone = XCTNSPredicateExpectation(
+            predicate: NSPredicate { object, _ in
+                guard let keyboard = object as? XCUIElement else { return false }
+                return !keyboard.exists || keyboard.frame.height == 0
+            },
+            object: app.keyboards.firstMatch
+        )
         return XCTWaiter().wait(for: [gone], timeout: timeout) == .completed
     }
 

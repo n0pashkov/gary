@@ -2,7 +2,7 @@
 
 - Upstream base: `fd5b3430ad90ab5b6482011b0189f15d01d544a0` from `TheSolyboy/gary` `main`.
 - Fork: `n0pashkov/gary`; branch: `ios18-compat`; remotes: `origin` and `upstream`.
-- Current stage: rerunning CI after correcting the cross-version accessibility query for the picker chip. The iOS 18 suite, screenshot set, and both device IPA builds now pass.
+- Current stage: addressing iOS 26 toolbar space and keyboard dismissal regressions found after the iOS 18 suite passed.
 
 ## Implemented
 
@@ -14,8 +14,12 @@
 
 ## Latest CI run
 
+- Run `47761378068`: https://github.com/n0pashkov/gary/actions/runs/47761378068
+- All iOS 18 unit and UI tests passed (154 unit tests and 11 UI tests); 35 screenshots completed; both arm64 IPA builds and package verification passed. The optional iOS 26 suite had three failures: the model picker and keyboard picker could not find the `choice-chip` toolbar item, and the page/back keyboard test found the keyboard still visible after opening Settings. The selector already searched all accessibility element types, so the picker issue is now tracked as a toolbar layout problem.
+- The run artifact is at `/tmp/gary-ios18-run-47761378068/`. It includes both IPAs, iOS 18 and iOS 26 xcresult bundles, screenshots, fake daemon log, and build/test logs.
+
 - Run `47756574789`: https://github.com/n0pashkov/gary/actions/runs/47756574789
-- All iOS 18 unit and UI tests passed (154 unit tests and 11 UI tests); 35 screenshots completed; both arm64 IPA builds and package verification passed. The optional iOS 26 suite failed two picker tests because its accessibility system reports `choice-chip` as `PopUpButton` while those tests queried only `Button`. The selectors now locate the identifier across all accessibility element types.
+- All iOS 18 unit and UI tests passed (154 unit tests and 11 UI tests); 35 screenshots completed; both arm64 IPA builds and package verification passed. The optional iOS 26 suite reported two picker lookup failures because it exposed `choice-chip` with a different accessibility type. The selectors now locate the identifier across all accessibility element types.
 - The run artifact is at `/tmp/gary-ios18-run-47756574789/`. It includes both IPAs, iOS 18 and iOS 26 xcresult bundles, screenshots, fake daemon log, and build/test logs.
 
 - Run `47752696261`: https://github.com/n0pashkov/gary/actions/runs/47752696261
@@ -45,8 +49,8 @@
 
 ## Next actions
 
-1. Commit and push the accessibility-type-independent picker selectors, then rerun the workflow.
-2. Verify iOS 18 and iOS 26 unit/UI tests, screenshots, both IPAs, and the fake-daemon log.
+1. Commit and push the iOS 26 toolbar-width and composer-disappearance fixes, then rerun the workflow.
+2. Verify iOS 18 and iOS 26 UI tests, screenshots, both IPAs, and the fake-daemon log.
 3. Replace `dist/ios18/` with the newest fully successful run's IPA, checksum, xcresult, logs, and screenshots; write `FINAL_REPORT.md` and update compatibility docs with verified results.
 
 ## Limits

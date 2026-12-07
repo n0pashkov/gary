@@ -326,6 +326,8 @@ struct ChoiceChip: View {
         .buttonStyle(.plain)
         // the bar has a fixed height: the chip stops growing at the largest normal size
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        // keep the principal item inside the space left by the iOS 26 toolbar groups
+        .frame(maxWidth: maximumChipWidth)
         .accessibilityLabel(
             "\(chat.agent.name), \(modelLabel(chat.currentModel)), effort \(chat.currentEffort ?? "default")")
         .accessibilityHint("Change agent, model or effort")
@@ -338,6 +340,11 @@ struct ChoiceChip: View {
         if !model.isEmpty { parts.append(model) }
         parts.append(chat.currentEffort ?? "default")
         return parts.joined(separator: " · ")
+    }
+
+    private var maximumChipWidth: CGFloat {
+        if #available(iOS 26, *) { return 180 }
+        return 230
     }
 }
 
@@ -701,7 +708,10 @@ struct Composer: View {
         .onChange(of: app.keyboardDismissals) { _, _ in focused = false }
         // never keep focus while the chat is off screen: SwiftUI would bring the keyboard back
         // over a chat that no longer makes room for it
-        .onDisappear { focused = false }
+        .onDisappear {
+            focused = false
+            app.dismissKeyboard()
+        }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("composer-box")
     }

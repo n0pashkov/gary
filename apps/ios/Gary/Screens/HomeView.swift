@@ -321,7 +321,10 @@ struct HomeComposerBox: View {
         // what is typed stays when Home is left and opened again
         .onChange(of: composer.text) { _, _ in composer.keepDraft() }
         .onChange(of: app.keyboardDismissals) { _, _ in focused = false }
-        .onDisappear { focused = false }
+        .onDisappear {
+            focused = false
+            app.dismissKeyboard()
+        }
     }
 }
 

@@ -249,6 +249,9 @@ struct MiscTests {
         try app.save(connection)
         #expect(extensionStore.load() == connection)
         try extensionStore.clear()
+        #expect(extensionStore.load() == nil)
+        #expect(app.load() == connection)
+        try app.clear()
         #expect(app.load() == nil)
     }
 }

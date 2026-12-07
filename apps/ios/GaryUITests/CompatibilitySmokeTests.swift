@@ -35,10 +35,11 @@ final class CompatibilitySmokeTests: XCTestCase {
         XCTAssertTrue(model.waitForExistence(timeout: 15))
         model.tap()
 
+        XCTAssertTrue(choices.waitForExistence(timeout: 10))
+        choices.tap()
         let effort = app.buttons["effort-high"]
         XCTAssertTrue(effort.waitForExistence(timeout: 5))
         effort.tap()
-        app.buttons["Done"].tap()
         XCTAssertTrue(composer(in: app).exists)
     }
 
@@ -61,6 +62,15 @@ final class CompatibilitySmokeTests: XCTestCase {
         let memory = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Jellyfin"))
             .firstMatch
         XCTAssertTrue(memory.waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testMemoryGraphLoadsAllMemoriesFromTheFakeServer() throws {
+        let app = launch("-garyPage", "memory")
+        let count = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "memories"))
+            .firstMatch
+        XCTAssertTrue(count.waitForExistence(timeout: 15), "the full memory graph did not load")
     }
 
     @MainActor

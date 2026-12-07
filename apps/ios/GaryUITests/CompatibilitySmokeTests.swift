@@ -27,7 +27,7 @@ final class CompatibilitySmokeTests: XCTestCase {
     @MainActor
     func testTheModelAndReasoningPickersLoad() throws {
         let app = launch("-garySession", "s-tools")
-        let choices = app.buttons["choice-chip"]
+        let choices = app.descendants(matching: .any).matching(identifier: "choice-chip").firstMatch
         XCTAssertTrue(choices.waitForExistence(timeout: 10))
         choices.tap()
 

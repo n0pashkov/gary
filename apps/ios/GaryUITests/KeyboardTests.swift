@@ -64,7 +64,9 @@ final class KeyboardTests: XCTestCase {
         XCTAssertTrue(composer.waitForExistence(timeout: 10))
         composer.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
-        app.buttons["choice-chip"].tap()
+        let choices = app.descendants(matching: .any).matching(identifier: "choice-chip").firstMatch
+        XCTAssertTrue(choices.waitForExistence(timeout: 5))
+        choices.tap()
         XCTAssertTrue(waitForNoKeyboard(app), "the keyboard stayed up under the picker")
     }
 

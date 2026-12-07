@@ -2,7 +2,7 @@
 
 - Upstream base: `fd5b3430ad90ab5b6482011b0189f15d01d544a0` from `TheSolyboy/gary` `main`.
 - Fork: `n0pashkov/gary`; branch: `ios18-compat`; remotes: `origin` and `upstream`.
-- Current stage: fixing the remaining iOS 18 keyboard regression before final verification. The latest run built and verified both device IPAs and captured screenshots, but the repeated page/back keyboard test still found a visible keyboard on its fourth cycle.
+- Current stage: rerunning CI after correcting the cross-version accessibility query for the picker chip. The iOS 18 suite, screenshot set, and both device IPA builds now pass.
 
 ## Implemented
 
@@ -13,6 +13,10 @@
 - Replaced the memory screen's `WKWebView.callAsyncJavaScript` with `evaluateJavaScript`; the simulator previously failed to load `libswiftWebKit.dylib` on app launch.
 
 ## Latest CI run
+
+- Run `47756574789`: https://github.com/n0pashkov/gary/actions/runs/47756574789
+- All iOS 18 unit and UI tests passed (154 unit tests and 11 UI tests); 35 screenshots completed; both arm64 IPA builds and package verification passed. The optional iOS 26 suite failed two picker tests because its accessibility system reports `choice-chip` as `PopUpButton` while those tests queried only `Button`. The selectors now locate the identifier across all accessibility element types.
+- The run artifact is at `/tmp/gary-ios18-run-47756574789/`. It includes both IPAs, iOS 18 and iOS 26 xcresult bundles, screenshots, fake daemon log, and build/test logs.
 
 - Run `47752696261`: https://github.com/n0pashkov/gary/actions/runs/47752696261
 - All 154 unit tests and five compatibility smoke tests passed. Picker-sheet and standalone sidebar keyboard tests passed. The page/back test failed on the fourth composer/sidebar cycle after Skills because the keyboard still had a visible frame. Screenshots completed in 5m43s, both arm64 IPA builds and verification succeeded, and artifacts uploaded; iOS 26 was skipped because the iOS 18 UI suite failed.
@@ -41,9 +45,9 @@
 
 ## Next actions
 
-1. Commit and push the active-window keyboard dismissal fix, then rerun the workflow.
-2. Inspect iOS 18 and iOS 26 unit/UI tests, screenshots, both IPAs, and the fake-daemon log.
-3. Replace `dist/ios18/` with the newest successful run's IPA, checksum, xcresult, logs, and screenshots; write `FINAL_REPORT.md` and update compatibility docs with verified results.
+1. Commit and push the accessibility-type-independent picker selectors, then rerun the workflow.
+2. Verify iOS 18 and iOS 26 unit/UI tests, screenshots, both IPAs, and the fake-daemon log.
+3. Replace `dist/ios18/` with the newest fully successful run's IPA, checksum, xcresult, logs, and screenshots; write `FINAL_REPORT.md` and update compatibility docs with verified results.
 
 ## Limits
 

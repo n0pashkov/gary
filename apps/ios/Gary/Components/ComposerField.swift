@@ -46,8 +46,6 @@ struct ComposerField: UIViewRepresentable {
         }
         if !focused, view.isFirstResponder {
             view.resignFirstResponder()
-        } else if focused, !view.isFirstResponder, view.window != nil {
-            view.becomeFirstResponder()
         }
     }
 

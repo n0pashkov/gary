@@ -2,7 +2,7 @@
 
 - Upstream base: `fd5b3430ad90ab5b6482011b0189f15d01d544a0` from `TheSolyboy/gary` `main`.
 - Fork: `n0pashkov/gary`; branch: `ios18-compat`; remotes: `origin` and `upstream`.
-- Current stage: iOS 18.5 simulator tests, screenshots, and both IPA builds pass; isolating the optional iOS 26 runtime test before final verification.
+- Current stage: fixing iOS 18 UI regressions before final verification. The latest run built both device IPAs but failed three UI tests and timed out during screenshot capture.
 
 ## Implemented
 
@@ -13,6 +13,10 @@
 - Replaced the memory screen's `WKWebView.callAsyncJavaScript` with `evaluateJavaScript`; the simulator previously failed to load `libswiftWebKit.dylib` on app launch.
 
 ## Latest CI run
+
+- Run `47743696986` attempt 2: https://github.com/n0pashkov/gary/actions/runs/47743696986
+- The 154 unit tests passed and both arm64 IPA builds plus artifact upload succeeded. Three UI tests failed: the picker test skipped reopening the picker after changing models; the Home navigation and picker-sheet tests found the keyboard still visible. Screenshot capture hit its 5-minute timeout, so the iOS 26 step was skipped.
+- The run artifact is at `/tmp/gary-ios18-run-47743696986/gary-ios18-7/`. The current fix removes `ComposerField`'s repeated programmatic focus request (no caller focuses it programmatically), restores the picker tap in the UI test, and gives screenshot capture 8 minutes.
 
 - Run `47739811252`: https://github.com/n0pashkov/gary/actions/runs/47739811252
 - XcodeGen, package resolution, 154 unit tests, screenshots, both arm64 IPA builds, and artifact upload succeeded. The iOS 18 UI suite had two failures: picker effort was queried in a new-chat sheet before its lower section was materialized, and the keyboard navigation test tapped Home before waiting for the sidebar to hide the keyboard. The iOS 26 step was skipped.
@@ -29,8 +33,8 @@
 
 ## Next actions
 
-1. Commit and push the deterministic picker and keyboard-test fixes, then rerun the workflow.
-2. Inspect iOS 18 and iOS 26 unit/UI tests, the approval and memory screenshots, and the fake-daemon log.
+1. Commit and push the picker and focus fixes, then rerun the workflow.
+2. Inspect iOS 18 and iOS 26 unit/UI tests, screenshots, both IPAs, and the fake-daemon log.
 3. Replace `dist/ios18/` with the newest run's IPA, checksum, xcresult, logs, and screenshots; write `FINAL_REPORT.md` and update compatibility docs with verified results.
 
 ## Limits

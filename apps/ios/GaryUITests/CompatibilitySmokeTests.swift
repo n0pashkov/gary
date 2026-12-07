@@ -35,6 +35,8 @@ final class CompatibilitySmokeTests: XCTestCase {
         XCTAssertTrue(model.waitForExistence(timeout: 15))
         model.tap()
 
+        XCTAssertTrue(choices.waitForExistence(timeout: 10))
+        choices.tap()
         let effort = app.buttons["effort-high"]
         XCTAssertTrue(effort.waitForExistence(timeout: 5))
         effort.tap()

@@ -111,7 +111,7 @@ jobs:
 
       - name: Capture screenshots
         if: always() && steps.sim.outputs.udid != ''
-        timeout-minutes: 5
+        timeout-minutes: 8
         run: |
           if curl -fsS http://100.64.0.2:7517/v1/health; then
             bash apps/ios/ci/restart_fake_daemon.sh

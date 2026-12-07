@@ -2,7 +2,7 @@
 
 - Upstream base: `fd5b3430ad90ab5b6482011b0189f15d01d544a0` from `TheSolyboy/gary` `main`.
 - Fork: `n0pashkov/gary`; branch: `ios18-compat`; remotes: `origin` and `upstream`.
-- Current stage: addressing iOS 26 toolbar space and keyboard dismissal regressions found after the iOS 18 suite passed.
+- Current stage: fixing iOS 26 picker visibility and keyboard dismissal regressions; the required iOS 18.5 simulator run and both device packages pass.
 
 ## Implemented
 
@@ -13,6 +13,14 @@
 - Replaced the memory screen's `WKWebView.callAsyncJavaScript` with `evaluateJavaScript`; the simulator previously failed to load `libswiftWebKit.dylib` on app launch.
 
 ## Latest CI run
+
+- Run `47778517184`: https://github.com/n0pashkov/gary/actions/runs/47778517184
+- iOS 18.5 passed 154 unit tests and all 11 UI tests; all 35 screenshots completed; both arm64 iPhone IPAs passed package verification. The iOS 26 suite ran and failed three UI tests: the model row was not materialized in the picker, and the keyboard remained visible in the page/back and picker-sheet checks. The standalone sidebar keyboard check and all three artifact/Quiff tests passed. Current work adds picker scrolling, gives keyboard dismissal a responder-chain fallback when window editing does not end, and allows five seconds for simulator keyboard transitions.
+- The run artifact is at `/tmp/gary-ios18-run-47778517184/gary-ios18-14/`.
+
+- Run `47775206118`: https://github.com/n0pashkov/gary/actions/runs/47775206118
+- iOS 18.5 passed the unit suite, screenshots, and both arm64 IPA package checks, but one page/back keyboard assertion failed on the sidebar opening. The optional iOS 26 step was skipped because the iOS 18 UI suite did not pass.
+- The run artifact is at `/tmp/gary-ios18-run-47775206118/gary-ios18-13/`.
 
 - Run `47769174329`: https://github.com/n0pashkov/gary/actions/runs/47769174329
 - The iOS 18.5 suite passed (154 unit tests and 11 UI tests), all 35 screenshots completed, and both arm64 IPAs passed package verification. The optional iOS 26 step hit its 20-minute timeout before XCTest started: its partial log ends during build, the result bundle is empty, and the fake daemon received no app requests from that step. The iOS 26 step timeout is now 30 minutes for the next run.
@@ -53,7 +61,7 @@
 
 ## Next actions
 
-1. Commit and push the 30-minute iOS 26 step timeout, then rerun the workflow.
+1. Commit and push the iOS 26 picker and keyboard fixes, then rerun the workflow.
 2. Verify iOS 18 and iOS 26 UI tests, screenshots, both IPAs, and the fake-daemon log.
 3. Replace `dist/ios18/` with the newest fully successful run's IPA, checksum, xcresult, logs, and screenshots; write `FINAL_REPORT.md` and update compatibility docs with verified results.
 

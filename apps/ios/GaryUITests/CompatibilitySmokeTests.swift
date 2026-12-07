@@ -30,6 +30,8 @@ final class CompatibilitySmokeTests: XCTestCase {
         let choices = app.descendants(matching: .any).matching(identifier: "choice-chip").firstMatch
         XCTAssertTrue(choices.waitForExistence(timeout: 10))
         choices.tap()
+        XCTAssertTrue(app.navigationBars["This chat"].waitForExistence(timeout: 5))
+        app.swipeUp()
 
         let model = app.buttons["model-claude/claude-sonnet-5-5"]
         XCTAssertTrue(model.waitForExistence(timeout: 15))
@@ -37,6 +39,8 @@ final class CompatibilitySmokeTests: XCTestCase {
 
         XCTAssertTrue(choices.waitForExistence(timeout: 10))
         choices.tap()
+        XCTAssertTrue(app.navigationBars["This chat"].waitForExistence(timeout: 5))
+        app.swipeUp()
         let effort = app.buttons["effort-high"]
         XCTAssertTrue(effort.waitForExistence(timeout: 5))
         effort.tap()

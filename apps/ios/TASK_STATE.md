@@ -15,6 +15,9 @@
 
 ## Latest CI run
 
+- Run `47806343199`: https://github.com/n0pashkov/gary/actions/runs/47806343199
+- Manually dispatched to retry iOS 26 verification; currently queued with no macOS runner assigned.
+
 - Run `47784599977`: https://github.com/n0pashkov/gary/actions/runs/47784599977
 - Tested commit `2da19d9866addfb2f35b4b219948149e7bb39a7d`. Required iOS 18.5 checks passed: 154 Swift tests in 29 suites, all 11 UI tests, all 35 screenshots, and package verification for both arm64 iPhone IPAs. Both downloaded IPAs passed local SHA-256 and ZIP integrity checks.
 - The overall job failed because the optional iOS 26 step timed out after 30 minutes while Xcode prepared/signed the UI test runner. No iOS 26 XCTest case started. Logs and partial results are in `dist/ios18/`.
@@ -75,4 +78,4 @@
 
 ## Limits
 
-- No physical iPhone, Apple signing account, live Gary Server, or real NetBird peer is available here. Device installation and live-server behavior remain unverified.
+- The user reports successful installation and use on a physical iPhone through LiveContainer. Direct SideStore installation and individual device scenarios have not been independently verified here.

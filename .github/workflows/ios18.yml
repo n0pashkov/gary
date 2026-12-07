@@ -141,12 +141,15 @@ jobs:
             echo '::notice::No iOS 26 simulator runtime on this runner. iOS 18.5 remains the required test.'
             exit 0
           fi
+          xcrun simctl shutdown "${{ steps.sim.outputs.udid }}" || true
           bash apps/ios/ci/restart_fake_daemon.sh
           xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
           set +e
           xcodebuild test -project apps/ios/Gary.xcodeproj -scheme Gary \
             -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd26" \
             -resultBundlePath "$RUNNER_TEMP/GaryTests-iOS26.xcresult" \
+            -parallel-testing-enabled NO \
             CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
             PROVISIONING_PROFILE_SPECIFIER= COMPILER_INDEX_STORE_ENABLE=NO \
             > "$RUNNER_TEMP/xcodebuild-iOS26.log" 2>&1

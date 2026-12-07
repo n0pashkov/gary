@@ -40,8 +40,10 @@ final class CompatibilitySmokeTests: XCTestCase {
         XCTAssertTrue(choices.waitForExistence(timeout: 10))
         choices.tap()
         XCTAssertTrue(app.navigationBars["This chat"].waitForExistence(timeout: 5))
-        app.swipeUp()
         let effort = app.buttons["effort-high"]
+        for _ in 0..<4 where !effort.exists {
+            app.swipeUp()
+        }
         XCTAssertTrue(effort.waitForExistence(timeout: 5))
         effort.tap()
         XCTAssertTrue(composer(in: app).exists)

@@ -18,9 +18,11 @@ The compatibility floor is iOS 18.0. The required CI path uses Xcode 26 and an i
 
 ## Latest verification
 
+[Run 47815416583](https://github.com/n0pashkov/gary/actions/runs/47815416583) attempt 2 passed on iOS 18.5 and iOS 26: 154 Swift tests and 11 UI tests on each runtime, including the model and effort picker. Screenshots, device packages and artifact upload also passed.
+
 Run `47784599977` passed the required iOS 18.5 path: 154 Swift tests in 29 suites, all 11 UI tests, all 35 screenshots, and package verification for both arm64 iPhone IPAs. The downloaded packages also passed local SHA-256 and ZIP integrity checks. Their hashes are recorded in the local file `dist/ios18/SHA256SUMS`.
 
-The run's overall job concluded as failure because the optional iOS 26 step timed out after 30 minutes while Xcode was preparing/signing the UI test runner. No iOS 26 test case started; see the local log `dist/ios18/xcodebuild-iOS26.log` and the partial `GaryTests-iOS26.xcresult`. Follow-up run `47799828172` was cancelled while queued; the simulator boot and single-runner changes have not been verified.
+The run's overall job concluded as failure because the optional iOS 26 step timed out after 30 minutes while Xcode was preparing/signing the UI test runner. No iOS 26 test case started; see the local log `dist/ios18/xcodebuild-iOS26.log` and the partial `GaryTests-iOS26.xcresult`. A later successful run verified the simulator boot and single-runner changes.
 
 ## Sideload signing profiles
 

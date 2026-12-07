@@ -2,7 +2,7 @@
 
 - Upstream base: `fd5b3430ad90ab5b6482011b0189f15d01d544a0` from `TheSolyboy/gary` `main`.
 - Fork: `n0pashkov/gary`; branch: `ios18-compat`; remotes: `origin` and `upstream`.
-- Current stage: iOS 18.5 port and packages are verified; completed the iOS 18 deliverables; iOS 26 regression verification remains unresolved.
+- Current stage: iOS 18.5 port and packages are verified; completed iOS 18 and iOS 26 simulator verification.
 
 ## Implemented
 
@@ -14,6 +14,8 @@
 - Replaced the memory screen's `WKWebView.callAsyncJavaScript` with `evaluateJavaScript`; the simulator previously failed to load `libswiftWebKit.dylib` on app launch.
 
 ## Latest CI run
+
+- Run `47815416583` attempt 2: https://github.com/n0pashkov/gary/actions/runs/47815416583 — success on commit `1740c48`. iOS 18.5 and iOS 26 each passed 154 Swift tests and all 11 UI tests; screenshots, both IPA builds and artifact upload passed.
 
 - Run `47806343199`: iOS 18 passed; iOS 26 passed 154 Swift tests and 10 of 11 UI tests. The remaining test did not scroll far enough to find `effort-high`. Commit `1740c48` adds bounded scrolling. Run `47815416583` was cancelled after 15 minutes in the GitHub queue without an assigned runner; a rerun is pending.
 
@@ -75,8 +77,8 @@
 
 ## Next actions
 
-1. Rerun the workflow when a macOS runner is available and inspect the iOS 26 tests.
-2. Install and exercise the SideStore IPA on a physical iPhone with a real Gary Server and NetBird connection.
+1. Prepare an upstream issue and PR if requested.
+2. Verify direct SideStore installation and individual physical-device scenarios when available.
 
 ## Limits
 

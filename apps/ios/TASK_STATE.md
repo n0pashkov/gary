@@ -2,7 +2,7 @@
 
 - Upstream base: `fd5b3430ad90ab5b6482011b0189f15d01d544a0` from `TheSolyboy/gary` `main`.
 - Fork: `n0pashkov/gary`; branch: `ios18-compat`; remotes: `origin` and `upstream`.
-- Current stage: fixing iOS 18 UI regressions before final verification. The latest run built both device IPAs but failed three UI tests and timed out during screenshot capture.
+- Current stage: fixing the remaining iOS 18 keyboard regression before final verification. The latest run built and verified both device IPAs and captured screenshots, but the repeated page/back keyboard test still found a visible keyboard on its fourth cycle.
 
 ## Implemented
 
@@ -14,8 +14,12 @@
 
 ## Latest CI run
 
+- Run `47752696261`: https://github.com/n0pashkov/gary/actions/runs/47752696261
+- All 154 unit tests and five compatibility smoke tests passed. Picker-sheet and standalone sidebar keyboard tests passed. The page/back test failed on the fourth composer/sidebar cycle after Skills because the keyboard still had a visible frame. Screenshots completed in 5m43s, both arm64 IPA builds and verification succeeded, and artifacts uploaded; iOS 26 was skipped because the iOS 18 UI suite failed.
+- The run artifact is at `/tmp/gary-ios18-run-47752696261/gary-ios18-9/`. The latest fix makes `dismissKeyboard()` force editing to end in the active scene's key window, falling back to the responder-chain action when no foreground window exists.
+
 - Run `47749436165`: https://github.com/n0pashkov/gary/actions/runs/47749436165
-- The 154 unit tests and all five compatibility smoke tests passed. The picker-sheet and standalone sidebar keyboard tests passed; the page/back keyboard test failed only when waiting for a keyboard element to disappear after returning from Jobs. Screenshots completed in 4m37s, both arm64 IPA builds and verification succeeded, and artifacts uploaded. iOS 26 was skipped because the UI suite failed.
+- The 154 unit tests and all five compatibility smoke tests passed. The picker-sheet and standalone sidebar keyboard tests passed; the page/back keyboard test failed after returning from Jobs. Screenshots completed in 4m37s, both arm64 IPA builds and verification succeeded, and artifacts uploaded. iOS 26 was skipped because the UI suite failed.
 - The run artifact is at `/tmp/gary-ios18-run-47749436165/gary-ios18-8/`. `waitForNoKeyboard` now checks that the keyboard is absent or has zero height, matching the test's existing visible-keyboard check.
 
 - Run `47743696986` attempt 2: https://github.com/n0pashkov/gary/actions/runs/47743696986
@@ -37,9 +41,9 @@
 
 ## Next actions
 
-1. Commit and push the keyboard visibility-check fix, then rerun the workflow.
+1. Commit and push the active-window keyboard dismissal fix, then rerun the workflow.
 2. Inspect iOS 18 and iOS 26 unit/UI tests, screenshots, both IPAs, and the fake-daemon log.
-3. Replace `dist/ios18/` with the newest run's IPA, checksum, xcresult, logs, and screenshots; write `FINAL_REPORT.md` and update compatibility docs with verified results.
+3. Replace `dist/ios18/` with the newest successful run's IPA, checksum, xcresult, logs, and screenshots; write `FINAL_REPORT.md` and update compatibility docs with verified results.
 
 ## Limits
 

@@ -15,6 +15,8 @@
 
 ## Latest CI run
 
+- Run `47806343199`: iOS 18 passed; iOS 26 passed 154 Swift tests and 10 of 11 UI tests. The remaining test did not scroll far enough to find `effort-high`. Commit `1740c48` adds bounded scrolling. Run `47815416583` was cancelled after 15 minutes in the GitHub queue without an assigned runner; a rerun is pending.
+
 - Run `47806343199`: https://github.com/n0pashkov/gary/actions/runs/47806343199
 - Manually dispatched to retry iOS 26 verification; currently queued with no macOS runner assigned.
 

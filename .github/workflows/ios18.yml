@@ -8,7 +8,7 @@ name: iOS
 
 on:
   push:
-    branches: [ios185-pr-ci]
+    branches: [ios185-intel-ci]
   workflow_dispatch:
 
 permissions:
@@ -27,8 +27,8 @@ jobs:
       fail-fast: false
       matrix:
         version: ['18-5']
-    runs-on: macos-15
-    timeout-minutes: 45
+    runs-on: macos-15-intel
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
 
